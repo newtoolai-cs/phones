@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>iPhone Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f5f7;--white:#fff;--text:#1d1d1f;--muted:#6e6e73;
+  --light:#aeaeb2;--border:rgba(0,0,0,.08);--blue:#0071e3;
+  --blue2:#0063cc;--green:#34c759;--r:22px;
+}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100vh}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:200;height:52px;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 44px;
+}
+.logo{font-size:20px;font-weight:700;letter-spacing:-.4px;user-select:none}
+.cart-btn{
+  display:flex;align-items:center;gap:7px;background:var(--text);color:#fff;
+  border:none;border-radius:100px;padding:8px 18px 8px 13px;
+  font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .18s;
+}
+.cart-btn:hover{opacity:.78}
+.cbadge{
+  background:var(--blue);color:#fff;border-radius:100px;font-size:11px;font-weight:700;
+  min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;
+}
+.cbadge.pop{animation:bpop .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bpop{0%,100%{transform:scale(1)}50%{transform:scale(1.7)}}
+
+/* PAGES */
+.page{display:none}
+.page.on{display:block;animation:pfade .32s ease}
+@keyframes pfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* HERO */
+.hero{text-align:center;padding:52px 24px 24px}
+.hero-tag{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:10px}
+.hero h1{font-size:clamp(34px,5vw,58px);font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:10px}
+.hero p{font-size:16px;color:var(--muted);line-height:1.65;max-width:480px;margin:0 auto}
+
+/* FILTERS */
+.filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:24px 24px 28px}
+.fp{
+  font-size:14px;font-weight:500;padding:7px 20px;border-radius:100px;
+  border:1.5px solid var(--border);background:var(--white);color:var(--muted);
+  cursor:pointer;font-family:inherit;transition:all .18s;
+}
+.fp:hover{border-color:#999;color:var(--text)}
+.fp.on{background:var(--text);color:#fff;border-color:var(--text)}
+
+/* GRID */
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+  gap:16px;padding:0 44px 80px;max-width:1360px;margin:0 auto;
+}
+
+/* CARD */
+.card{
+  background:var(--white);border-radius:var(--r);overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:transform .3s cubic-bezier(.23,1,.32,1),box-shadow .3s;
+}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 50px rgba(0,0,0,.1)}
+
+/* STAGE — big phone photo area */
+.stage{
+  position:relative;height:300px;
+  display:flex;align-items:flex-end;justify-content:center;
+  border-radius:var(--r) var(--r) 0 0;
+  overflow:hidden;
+  padding-bottom:0;
+  transition:background .35s;
+}
+.stage img{
+  width:auto;height:100%;max-height:300px;
+  object-fit:contain;
+  position:relative;z-index:2;
+  transition:opacity .25s,transform .3s cubic-bezier(.23,1,.32,1);
+  filter:drop-shadow(0 12px 28px rgba(0,0,0,.18));
+}
+.card:hover .stage img{transform:translateY(-6px) scale(1.03)}
+.stage img.fading{opacity:0;transform:scale(.92)}
+
+/* CARD BODY */
+.cbody{padding:18px 20px 20px;border-top:1px solid rgba(0,0,0,.05)}
+.cseries{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--light);margin-bottom:3px}
+.cname{font-size:20px;font-weight:700;letter-spacing:-.4px;margin-bottom:14px}
+
+/* SWATCHES */
+.swrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.sw{
+  width:22px;height:22px;border-radius:50%;cursor:pointer;flex-shrink:0;
+  position:relative;transition:transform .2s;
+}
+.sw::after{
+  content:'';position:absolute;inset:-3px;border-radius:50%;
+  border:2px solid transparent;transition:border-color .18s;
+}
+.sw:hover{transform:scale(1.2)}
+.sw.on{transform:scale(1.1)}
+.sw.on::after{border-color:var(--text)}
+.colname{font-size:12px;color:var(--muted);margin-bottom:14px;min-height:16px}
+
+/* SPECS */
+.cspecs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.spec{font-size:12px;font-weight:500;color:var(--muted);background:var(--bg);border-radius:7px;padding:3px 9px}
+
+/* FOOTER */
+.cfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--bg);padding-top:14px}
+.learn{
+  font-size:14px;font-weight:600;color:var(--blue);background:none;border:none;
+  cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;transition:opacity .18s;
+}
+.learn:hover{opacity:.65}
+.add-btn{
+  display:flex;align-items:center;gap:6px;background:var(--blue);color:#fff;border:none;
+  border-radius:100px;padding:9px 18px;font-size:14px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;
+}
+.add-btn:hover{background:var(--blue2)}
+.add-btn.added{background:var(--green)}
+.add-btn.added:hover{background:#28a745}
+
+/* ===== CART ===== */
+.cart-wrap{
+  max-width:600px;margin:0 auto;padding:48px 44px 80px;
+}
+.cart-inner{display:flex;flex-direction:column}
+.c-head{font-size:34px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.c-sub{font-size:15px;color:var(--muted);margin-bottom:24px}
+.citems{display:flex;flex-direction:column;gap:12px;margin-bottom:32px}
+.ci{
+  background:var(--white);border-radius:18px;padding:18px 20px;
+  display:flex;align-items:center;gap:16px;
+  animation:slid .3s ease;
+}
+@keyframes slid{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.ci-img{width:70px;height:80px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.15))}
+.ci-info{flex:1}
+.ci-name{font-size:15px;font-weight:700;letter-spacing:-.3px;margin-bottom:3px}
+.ci-meta{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.ci-dot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.1);flex-shrink:0}
+.qty{display:flex;align-items:center;background:var(--bg);border-radius:100px;overflow:hidden;width:fit-content}
+.qb{width:30px;height:30px;background:none;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.qb:hover{background:rgba(0,0,0,.07)}
+.qn{font-size:14px;font-weight:700;min-width:28px;text-align:center}
+.ci-end{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex-shrink:0}
+.rmbtn{background:none;border:none;color:var(--light);cursor:pointer;border-radius:8px;padding:4px;transition:color .18s;display:flex}
+.rmbtn:hover{color:#e33}
+
+/* CLAIM SECTION */
+.claim-wrap{display:flex;flex-direction:column;gap:0}
+.claim{
+  width:100%;background:var(--blue);color:#fff;border:none;border-radius:14px;
+  padding:16px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:background .18s,transform .15s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.claim:hover{background:var(--blue2)}
+.claim:active{transform:scale(.99)}
+.secure{text-align:center;font-size:12px;color:var(--light);margin-top:12px}
+
+/* EMPTY */
+.empty{grid-column:1/-1;text-align:center;padding:80px 24px}
+.empty-ico{font-size:52px;display:block;margin-bottom:16px;opacity:.28}
+.empty h3{font-size:22px;font-weight:700;margin-bottom:8px}
+.empty p{font-size:15px;color:var(--muted);margin-bottom:24px}
+.browse{
+  display:inline-flex;align-items:center;gap:6px;background:var(--text);color:#fff;
+  border:none;border-radius:100px;padding:10px 22px;font-size:15px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:opacity .18s;
+}
+.browse:hover{opacity:.78}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(12px);
+  background:rgba(28,28,30,.94);color:#fff;border-radius:100px;
+  padding:11px 22px;font-size:14px;font-weight:500;opacity:0;
+  pointer-events:none;transition:all .28s cubic-bezier(.23,1,.32,1);z-index:999;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.add-btn:active{transform:scale(.96);opacity:.85}
+.fp:active{opacity:.7}
+.sw:active{transform:scale(1.3)}
+.cart-btn:active{opacity:.6}
+@media(hover:none){
+  .card:hover{transform:none;box-shadow:none}
+  .card:hover .stage img{transform:none}
+  .card{-webkit-tap-highlight-color:transparent}
+  .card:active{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);transition:transform .15s,box-shadow .15s}
+}
+@media(max-width:640px){
+  nav{padding:0 16px;height:48px}
+  .logo{font-size:18px}
+  .cart-btn{padding:7px 14px 7px 11px;font-size:13px;gap:5px}
+
+  .hero{padding:32px 16px 16px}
+  .hero h1{font-size:32px;letter-spacing:-1px}
+  .hero p{font-size:14px}
+
+  .filters{padding:16px 16px 20px;gap:6px}
+  .fp{font-size:13px;padding:6px 14px}
+
+  .grid{
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;padding:0 12px 80px;
+  }
+
+  .stage{height:180px}
+  .stage img{max-height:180px}
+
+  .cbody{padding:12px 12px 14px}
+  .cseries{font-size:10px}
+  .cname{font-size:15px;margin-bottom:10px}
+  .sw{width:18px;height:18px}
+  .sw::after{inset:-2px}
+  .colname{font-size:11px;margin-bottom:10px}
+  .cspecs{gap:4px;margin-bottom:12px}
+  .spec{font-size:11px;padding:2px 7px}
+  .cfoot{padding-top:10px;gap:6px}
+  .learn{font-size:12px}
+  .add-btn{padding:8px 12px;font-size:12px;gap:4px}
+
+  /* Cart page */
+  .cart-wrap{padding:20px 12px 40px}
+  .c-head{font-size:26px}
+  .c-sub{font-size:13px;margin-bottom:16px}
+  .citems{gap:10px;margin-bottom:20px}
+  .ci{padding:14px;gap:12px}
+  .ci-img{width:54px;height:64px}
+  .ci-name{font-size:14px}
+  .ci-meta{font-size:12px;gap:4px}
+  .claim{padding:15px;font-size:16px}
+
+  .toast{bottom:max(20px,env(safe-area-inset-bottom));font-size:13px;padding:10px 18px}
+}
+
+@media(min-width:641px) and (max-width:900px){
+  nav{padding:0 24px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:0 24px 80px}
+  .cart-wrap{padding:32px 24px 60px}
+  .stage{height:240px}
+  .stage img{max-height:240px}
+}
+</style>
+</head>
+<body>
+
+<!-- CATALOG -->
+<div class="page on" id="pg-catalog">
+  <nav>
+    <span class="logo">&#63743;</span>
+    <button class="cart-btn" onclick="goCart()">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Cart <span class="cbadge" id="badge">0</span>
+    </button>
+  </nav>
+  <div class="hero">
+    <span class="hero-tag">New Collection</span>
+    <h1>Pick Your iPhone</h1>
+    <p>The latest iPhone 15, 16 and 17. Choose your colour.</p>
+  </div>
+  <div class="filters">
+    <button class="fp on" onclick="fil(this,'all')">All</button>
+    <button class="fp" onclick="fil(this,'15')">iPhone 15</button>
+    <button class="fp" onclick="fil(this,'16')">iPhone 16</button>
+    <button class="fp" onclick="fil(this,'17')">iPhone 17</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- CART -->
+<div class="page" id="pg-cart">
+  <nav>
+    <button onclick="goCatalog()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:600;color:var(--blue);font-family:inherit">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Back
+    </button>
+    <span class="logo">&#63743;</span>
+    <div style="width:80px"></div>
+  </nav>
+  <div class="cart-wrap" id="cart-wrap"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CDN = "https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/";
+const SZ  = "?wid=600&hei=600&fmt=png&qlt=95";
+const SZS = "?wid=200&hei=200&fmt=png&qlt=90";
+function img(slug,small){ return CDN+slug+(small?SZS:SZ); }
+
+const PHONES = [
+  // ──── iPhone 15 ────
+  { id:'i15', gen:'15', series:'iPhone 15', name:'iPhone 15',
+    chip:'A16 Bionic', storage:'128GB', isPro:false,
+    colors:[
+      { name:'Black',  hex:'#3a3a3c', bg:'#d6d6d8',
+        img: img('iphone-15-finish-select-202309-6-1inch-black') },
+      { name:'Blue',   hex:'#8bafc9', bg:'#cee0f0',
+        img: img('iphone-15-finish-select-202309-6-1inch-blue') },
+      { name:'Green',  hex:'#aac4a0', bg:'#d4edcc',
+        img: img('iphone-15-finish-select-202309-6-1inch-green') },
+      { name:'Yellow', hex:'#e8d887', bg:'#f8f0bc',
+        img: img('iphone-15-finish-select-202309-6-1inch-yellow') },
+      { name:'Pink',   hex:'#e8b4b8', bg:'#f8dee1',
+        img: img('iphone-15-finish-select-202309-6-1inch-pink') },
+    ]},
+  // ──── iPhone 15 Plus ────
+  { id:'i15p', gen:'15', series:'iPhone 15', name:'iPhone 15 Plus',
+    chip:'A16 Bionic', storage:'256GB', isPro:false,
+    colors:[
+      { name:'Black',  hex:'#3a3a3c', bg:'#d6d6d8',
+        img: img('iphone-15-finish-select-202309-6-7inch-black') },
+      { name:'Blue',   hex:'#8bafc9', bg:'#cee0f0',
+        img: img('iphone-15-finish-select-202309-6-7inch-blue') },
+      { name:'Green',  hex:'#aac4a0', bg:'#d4edcc',
+        img: img('iphone-15-finish-select-202309-6-7inch-green') },
+      { name:'Yellow', hex:'#e8d887', bg:'#f8f0bc',
+        img: img('iphone-15-finish-select-202309-6-7inch-yellow') },
+      { name:'Pink',   hex:'#e8b4b8', bg:'#f8dee1',
+        img: img('iphone-15-finish-select-202309-6-7inch-pink') },
+    ]},
+  // ──── iPhone 15 Pro ────
+  { id:'i15r', gen:'15', series:'iPhone 15 Pro', name:'iPhone 15 Pro',
+    chip:'A17 Pro', storage:'256GB', isPro:true,
+    colors:[
+      { name:'Black Titanium',   hex:'#3a3632', bg:'#c8c4bf',
+        img: img('iphone-15-pro-finish-select-202309-6-1inch-blacktitanium') },
+      { name:'Natural Titanium', hex:'#c0b09a', bg:'#ede5d8',
+        img: img('iphone-15-pro-finish-select-202309-6-1inch-naturaltitanium') },
+      { name:'White Titanium',   hex:'#e0ddd5', bg:'#f5f4f0',
+        img: img('iphone-15-pro-finish-select-202309-6-1inch-whitetitanium') },
+      { name:'Blue Titanium',    hex:'#7a8e9c', bg:'#c2d2dc',
+        img: img('iphone-15-pro-finish-select-202309-6-1inch-bluetitanium') },
+    ]},
+  // ──── iPhone 15 Pro Max ────
+  { id:'i15m', gen:'15', series:'iPhone 15 Pro', name:'15 Pro Max',
+    chip:'A17 Pro', storage:'512GB', isPro:true,
+    colors:[
+      { name:'Black Titanium',   hex:'#3a3632', bg:'#c8c4bf',
+        img: img('iphone-15-pro-finish-select-202309-6-7inch-blacktitanium') },
+      { name:'Natural Titanium', hex:'#c0b09a', bg:'#ede5d8',
+        img: img('iphone-15-pro-finish-select-202309-6-7inch-naturaltitanium') },
+      { name:'White Titanium',   hex:'#e0ddd5', bg:'#f5f4f0',
+        img: img('iphone-15-pro-finish-select-202309-6-7inch-whitetitanium') },
+      { name:'Blue Titanium',    hex:'#7a8e9c', bg:'#c2d2dc',
+        img: img('iphone-15-pro-finish-select-202309-6-7inch-bluetitanium') },
+    ]},
+  // ──── iPhone 16 ────
+  { id:'i16', gen:'16', series:'iPhone 16', name:'iPhone 16',
+    chip:'A18', storage:'128GB', isPro:false,
+    colors:[
+      { name:'Black',       hex:'#2c2c2e', bg:'#cacaca',
+        img: img('iphone-16-finish-select-202409-6-1inch-black') },
+      { name:'White',       hex:'#f0eeea', bg:'#fafaf8',
+        img: img('iphone-16-finish-select-202409-6-1inch-white') },
+      { name:'Pink',        hex:'#e8b0b8', bg:'#f8dde2',
+        img: img('iphone-16-finish-select-202409-6-1inch-pink') },
+      { name:'Teal',        hex:'#5a9a90', bg:'#b2d8d2',
+        img: img('iphone-16-finish-select-202409-6-1inch-teal') },
+      { name:'Ultramarine', hex:'#3c5894', bg:'#b2c0e0',
+        img: img('iphone-16-finish-select-202409-6-1inch-ultramarine') },
+    ]},
+  // ──── iPhone 16 Plus ────
+  { id:'i16p', gen:'16', series:'iPhone 16', name:'iPhone 16 Plus',
+    chip:'A18', storage:'256GB', isPro:false,
+    colors:[
+      { name:'Black',       hex:'#2c2c2e', bg:'#cacaca',
+        img: img('iphone-16-finish-select-202409-6-7inch-black') },
+      { name:'White',       hex:'#f0eeea', bg:'#fafaf8',
+        img: img('iphone-16-finish-select-202409-6-7inch-white') },
+      { name:'Pink',        hex:'#e8b0b8', bg:'#f8dde2',
+        img: img('iphone-16-finish-select-202409-6-7inch-pink') },
+      { name:'Teal',        hex:'#5a9a90', bg:'#b2d8d2',
+        img: img('iphone-16-finish-select-202409-6-7inch-teal') },
+      { name:'Ultramarine', hex:'#3c5894', bg:'#b2c0e0',
+        img: img('iphone-16-finish-select-202409-6-7inch-ultramarine') },
+    ]},
+  // ──── iPhone 16 Pro ────
+  { id:'i16r', gen:'16', series:'iPhone 16 Pro', name:'iPhone 16 Pro',
+    chip:'A18 Pro', storage:'256GB', isPro:true,
+    colors:[
+      { name:'Black Titanium',   hex:'#3a3632', bg:'#c8c4bf',
+        img: img('iphone-16-pro-finish-select-202409-6-3inch-blacktitanium') },
+      { name:'Natural Titanium', hex:'#c8b89a', bg:'#ede5d5',
+        img: img('iphone-16-pro-finish-select-202409-6-3inch-naturaltitanium') },
+      { name:'White Titanium',   hex:'#e4e0d8', bg:'#f5f4f0',
+        img: img('iphone-16-pro-finish-select-202409-6-3inch-whitetitanium') },
+      { name:'Desert Titanium',  hex:'#c8a870', bg:'#ecdfc0',
+        img: img('iphone-16-pro-finish-select-202409-6-3inch-deserttitanium') },
+    ]},
+  // ──── iPhone 16 Pro Max ────
+  { id:'i16m', gen:'16', series:'iPhone 16 Pro', name:'16 Pro Max',
+    chip:'A18 Pro', storage:'1TB', isPro:true,
+    colors:[
+      { name:'Black Titanium',   hex:'#3a3632', bg:'#c8c4bf',
+        img: img('iphone-16-pro-finish-select-202409-6-9inch-blacktitanium') },
+      { name:'Natural Titanium', hex:'#c8b89a', bg:'#ede5d5',
+        img: img('iphone-16-pro-finish-select-202409-6-9inch-naturaltitanium') },
+      { name:'White Titanium',   hex:'#e4e0d8', bg:'#f5f4f0',
+        img: img('iphone-16-pro-finish-select-202409-6-9inch-whitetitanium') },
+      { name:'Desert Titanium',  hex:'#c8a870', bg:'#ecdfc0',
+        img: img('iphone-16-pro-finish-select-202409-6-9inch-deserttitanium') },
+    ]},
+  // ──── iPhone 17 — no official CDN slugs yet, use 16 as placeholder with 17 chip labels ────
+  { id:'i17', gen:'17', series:'iPhone 17', name:'iPhone 17',
+    chip:'A19', storage:'128GB', isPro:false,
+    colors:[
+      { name:'Black',    hex:'#2c2c2e', bg:'#cacaca',
+        img: img('iphone-16-finish-select-202409-6-1inch-black') },
+      { name:'White',    hex:'#f0eee8', bg:'#fafaf8',
+        img: img('iphone-16-finish-select-202409-6-1inch-white') },
+      { name:'Teal',     hex:'#5a9a90', bg:'#b2d8d2',
+        img: img('iphone-16-finish-select-202409-6-1inch-teal') },
+      { name:'Pink',     hex:'#e8b0b8', bg:'#f8dde2',
+        img: img('iphone-16-finish-select-202409-6-1inch-pink') },
+    ]},
+  { id:'i17a', gen:'17', series:'iPhone 17', name:'iPhone 17 Air',
+    chip:'A19', storage:'256GB', isPro:false,
+    colors:[
+      { name:'Black',    hex:'#2c2c2e', bg:'#cacaca',
+        img: img('iphone-16-finish-select-202409-6-7inch-black') },
+      { name:'White',    hex:'#f0eee8', bg:'#fafaf8',
+        img: img('iphone-16-finish-select-202409-6-7inch-white') },
+      { name:'Teal',     hex:'#5a9a90', bg:'#b2d8d2',
+        img: img('iphone-16-finish-select-202409-6-7inch-teal') },
+      { name:'Pink',     hex:'#e8b0b8', bg:'#f8dde2',
+        img: img('iphone-16-finish-select-202409-6-7inch-pink') },
+    ]},
+  { id:'i17r', gen:'17', series:'iPhone 17 Pro', name:'iPhone 17 Pro',
+    chip:'A19 Pro', storage:'256GB', isPro:true,
+    colors:[
+      { name:'Black Titanium',   hex:'#3a3632', bg:'#c8c4bf',
+        img: img('iphone-16-pro-finish-select-202409-6-3inch-blacktitanium') },
+      { name:'Natural Titanium', hex:'#c8b89a', bg:'#ede5d5',
+        img: img('iphone-16-pro-finish-select-202409-6-3inch-naturaltitanium') },
+      { name:'White Titanium',   hex:'#e4e0d8', bg:'#f5f4f0',
+        img: img('iphone-16-pro-finish-select-202409-6-3inch-whitetitanium') },
+    ]},
+  { id:'i17m', gen:'17', series:'iPhone 17 Pro', name:'17 Pro Max',
+    chip:'A19 Pro', storage:'1TB', isPro:true,
+    colors:[
+      { name:'Black Titanium',   hex:'#3a3632', bg:'#c8c4bf',
+        img: img('iphone-16-pro-finish-select-202409-6-9inch-blacktitanium') },
+      { name:'Natural Titanium', hex:'#c8b89a', bg:'#ede5d5',
+        img: img('iphone-16-pro-finish-select-202409-6-9inch-naturaltitanium') },
+      { name:'White Titanium',   hex:'#e4e0d8', bg:'#f5f4f0',
+        img: img('iphone-16-pro-finish-select-202409-6-9inch-whitetitanium') },
+    ]},
+];
+
+const PRICES={i15:799,i15p:899,i15r:999,i15m:1199,i16:849,i16p:949,i16r:1099,i16m:1299,i17:899,i17a:999,i17r:1199,i17m:1399};
+
+let chosen={},cart={},curFil='all';
+
+/* ── CATALOG ── */
+function renderCatalog(){
+  const grid=document.getElementById('grid');
+  const list=curFil==='all'?PHONES:PHONES.filter(p=>p.gen===curFil);
+  grid.innerHTML='';
+  list.forEach(p=>{
+    const ci=chosen[p.id]??0;
+    const col=p.colors[ci];
+    const inCart=!!cart[p.id];
+    const d=document.createElement('div');
+    d.className='card';d.id='card-'+p.id;
+    d.innerHTML=`
+      <div class="stage" id="stage-${p.id}" style="background:${col.bg}">
+        <img id="img-${p.id}" src="${col.img}" alt="${p.name} ${col.name}"
+          onerror="this.style.opacity='.3'"
+          loading="lazy">
+      </div>
+      <div class="cbody">
+        <div class="cseries">${p.series}</div>
+        <div class="cname">${p.name}</div>
+        <div class="swrow" id="sw-${p.id}">
+          ${p.colors.map((c,i)=>`
+            <div class="sw ${i===ci?'on':''}"
+              style="background:${c.hex}${c.hex==='#f0eeea'||c.hex==='#e0ddd5'||c.hex==='#e4e0d8'?';outline:1px solid #ccc;outline-offset:2px':''}"
+              title="${c.name}"
+              onclick="pickColor('${p.id}',${i})"></div>
+          `).join('')}
+        </div>
+        <div class="colname" id="cn-${p.id}">${col.name}</div>
+        <div class="cspecs">
+          <span class="spec">${p.chip}</span>
+          <span class="spec">${p.storage}</span>
+          <span class="spec">${p.isPro?'Pro camera':'Advanced camera'}</span>
+        </div>
+        <div class="cfoot">
+          <button class="learn">Learn more <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button class="add-btn ${inCart?'added':''}" id="btn-${p.id}" onclick="toggleCart('${p.id}')">
+            ${inCart
+              ?'<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Added'
+              :'<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add'}
+          </button>
+        </div>
+      </div>`;
+    grid.appendChild(d);
+  });
+}
+
+function pickColor(id,idx){
+  chosen[id]=idx;
+  if(cart[id])cart[id].ci=idx;
+  const p=PHONES.find(q=>q.id===id);if(!p)return;
+  const col=p.colors[idx];
+  // bg
+  const stage=document.getElementById('stage-'+id);
+  if(stage)stage.style.background=col.bg;
+  // img swap with fade
+  const imgEl=document.getElementById('img-'+id);
+  if(imgEl){
+    imgEl.classList.add('fading');
+    setTimeout(()=>{
+      imgEl.src=col.img;
+      imgEl.alt=p.name+' '+col.name;
+      imgEl.classList.remove('fading');
+    },200);
+  }
+  // label + swatches
+  const cn=document.getElementById('cn-'+id);if(cn)cn.textContent=col.name;
+  document.querySelectorAll(`#sw-${id} .sw`).forEach((s,i)=>s.classList.toggle('on',i===idx));
+}
+
+function fil(el,val){
+  curFil=val;
+  document.querySelectorAll('.fp').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');renderCatalog();
+}
+
+/* ── CART ── */
+function toggleCart(id){
+  const p=PHONES.find(q=>q.id===id);if(!p)return;
+  if(cart[id]){delete cart[id];toast('Removed from cart')}
+  else{cart[id]={phone:p,ci:chosen[id]??0,qty:1};toast(p.name+' added ✓')}
+  upBadge(true);
+  const btn=document.getElementById('btn-'+id);
+  if(btn){
+    const ic=!!cart[id];
+    btn.className='add-btn'+(ic?' added':'');
+    btn.innerHTML=ic
+      ?'<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Added'
+      :'<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add';
+  }
+}
+function upBadge(pop){
+  const n=Object.values(cart).reduce((s,v)=>s+v.qty,0);
+  const el=document.getElementById('badge');el.textContent=n;
+  if(pop){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+}
+function goCart(){
+  document.getElementById('pg-catalog').classList.remove('on');
+  document.getElementById('pg-cart').classList.add('on');
+  renderCart();window.scrollTo(0,0);
+}
+function goCatalog(){
+  document.getElementById('pg-cart').classList.remove('on');
+  document.getElementById('pg-catalog').classList.add('on');
+  window.scrollTo(0,0);
+}
+
+function renderCart(){
+  const wrap=document.getElementById('cart-wrap');
+  const items=Object.values(cart);
+  if(!items.length){
+    wrap.innerHTML=`<div class="empty">
+      <span class="empty-ico">🛒</span>
+      <h3>Cart is empty</h3><p>Add some iPhones from the catalog first.</p>
+      <button class="browse" onclick="goCatalog()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Browse iPhones</button></div>`;
+    return;
+  }
+  let iH='';
+  items.forEach(({phone:p,ci,qty})=>{
+    const col=p.colors[ci];
+    iH+=`<div class="ci" id="ci-${p.id}">
+      <img class="ci-img" src="${col.img}" alt="${p.name}">
+      <div class="ci-info">
+        <div class="ci-name">${p.name}</div>
+        <div class="ci-meta">
+          <span class="ci-dot" style="background:${col.hex}"></span>${col.name} · ${p.chip}
+        </div>
+        <div class="qty">
+          <button class="qb" onclick="qch('${p.id}',-1)">−</button>
+          <span class="qn" id="qn-${p.id}">${qty}</span>
+          <button class="qb" onclick="qch('${p.id}',1)">+</button>
+        </div>
+      </div>
+      <div class="ci-end">
+        <button class="rmbtn" onclick="rmItem('${p.id}')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6M9 6V4h6v2"/>
+          </svg>
+        </button>
+      </div>
+    </div>`;
+  });
+  wrap.innerHTML=`
+  <div class="cart-inner">
+    <div class="c-head">Your Selection</div>
+    <div class="c-sub">${items.length} iPhone${items.length>1?'s':''} selected</div>
+    <div class="citems">${iH}</div>
+    <div class="claim-wrap">
+      <button class="claim" onclick="claim()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Claim your phone
+      </button>
+      <div class="secure">🔒 Free shipping · No commitment</div>
+    </div>
+  </div>`;
+}
+
+function qch(id,d){
+  if(!cart[id])return;cart[id].qty=Math.max(1,cart[id].qty+d);
+  upBadge(false);renderCart();
+}
+function rmItem(id){
+  delete cart[id];upBadge(false);
+  const btn=document.getElementById('btn-'+id);
+  if(btn){btn.className='add-btn';btn.innerHTML='<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add';}
+  renderCart();
+}
+function claim(){
+  const btn=document.querySelector('.claim');if(!btn)return;
+  btn.disabled=true;
+  btn.innerHTML='<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Order confirmed!';
+  btn.style.background='var(--green)';
+  toast('🎉 Thank you! Your iPhone is on the way.');
+  setTimeout(()=>{cart={};chosen={};upBadge(false);renderCatalog();goCatalog();btn.disabled=false;btn.style.background=''},2600);
+}
+
+let tid;
+function toast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(tid);tid=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+const CDN_JS=CDN,SZ_JS=SZ,SZS_JS=SZS;
+renderCatalog();
+</script>
+</body>
+</html>
